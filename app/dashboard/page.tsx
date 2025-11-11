@@ -1,35 +1,37 @@
-"use client";
-
-import { useState, useEffect } from "react";
-import { format } from "date-fns";
-import { Calendar } from "@/components/ui/calendar";
+import { format, startOfDay } from "date-fns";
+import { getWorkoutsByDate } from "@/data/workouts";
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import DateSelector from "./components/DateSelector";
 
-export default function DashboardPage() {
-  const [date, setDate] = useState<Date>();
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ date?: string }>;
+}) {
+  // Check authentication first
+  const { userId } = await auth();
 
-  // Initialize with current date after mount
-  useEffect(() => {
-    setDate(new Date());
-  }, []);
+  if (!userId) {
+    // Redirect to home page if not authenticated
+    redirect("/");
+  }
 
-  // Mock workout data for UI display
-  const mockWorkouts = [
-    {
-      id: 1,
-      name: "Morning Push Day",
-      exercises: ["Bench Press", "Overhead Press", "Tricep Dips"],
-      duration: "45 min",
-      completedAt: "08:30 AM",
-    },
-    {
-      id: 2,
-      name: "Evening Cardio",
-      exercises: ["Treadmill", "Cycling"],
-      duration: "30 min",
-      completedAt: "06:00 PM",
-    },
-  ];
+  // Parse date from URL or use current date
+  const params = await searchParams;
+  let selectedDate: Date;
+
+  if (params.date) {
+    // Parse date string as local date (YYYY-MM-DD)
+    const [year, month, day] = params.date.split('-').map(Number);
+    selectedDate = startOfDay(new Date(year, month - 1, day));
+  } else {
+    selectedDate = startOfDay(new Date());
+  }
+
+  // Fetch workouts for the selected date
+  const workouts = await getWorkoutsByDate(selectedDate);
 
   return (
     <div className="container mx-auto p-6 max-w-6xl">
@@ -43,12 +45,7 @@ export default function DashboardPage() {
               <CardTitle className="text-lg">Select Date</CardTitle>
             </CardHeader>
             <CardContent>
-              <Calendar
-                mode="single"
-                selected={date}
-                onSelect={setDate}
-                className="rounded-md"
-              />
+              <DateSelector selectedDate={selectedDate} />
             </CardContent>
           </Card>
         </div>
@@ -56,47 +53,63 @@ export default function DashboardPage() {
         {/* Workouts Section */}
         <div className="space-y-4">
           <h2 className="text-xl font-semibold">
-            Workouts for {date ? format(date, "do MMM yyyy") : "selected date"}
+            Workouts for {format(selectedDate, "do MMM yyyy")}
           </h2>
 
-          {mockWorkouts.length > 0 ? (
+          {workouts.length > 0 ? (
             <div className="space-y-4">
-              {mockWorkouts.map((workout) => (
-                <Card key={workout.id}>
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-lg">{workout.name}</CardTitle>
-                      <span className="text-sm text-muted-foreground">
-                        {workout.completedAt}
-                      </span>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      <div>
-                        <p className="text-sm font-medium text-muted-foreground">
-                          Exercises
-                        </p>
-                        <div className="flex flex-wrap gap-2 mt-1">
-                          {workout.exercises.map((exercise, index) => (
-                            <span
-                              key={index}
-                              className="inline-flex items-center rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary"
-                            >
-                              {exercise}
-                            </span>
-                          ))}
-                        </div>
+              {workouts.map((workout) => {
+                const duration = workout.completedAt
+                  ? Math.round(
+                      (workout.completedAt.getTime() -
+                        workout.startedAt.getTime()) /
+                        60000
+                    )
+                  : null;
+
+                return (
+                  <Card key={workout.id}>
+                    <CardHeader>
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-lg">
+                          {workout.name}
+                        </CardTitle>
+                        <span className="text-sm text-muted-foreground">
+                          {format(workout.startedAt, "hh:mm a")}
+                        </span>
                       </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">
-                          Duration: {workout.duration}
-                        </p>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        {workout.exercises.length > 0 && (
+                          <div>
+                            <p className="text-sm font-medium text-muted-foreground">
+                              Exercises
+                            </p>
+                            <div className="flex flex-wrap gap-2 mt-1">
+                              {workout.exercises.map((exercise, index) => (
+                                <span
+                                  key={index}
+                                  className="inline-flex items-center rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary"
+                                >
+                                  {exercise}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        {duration && (
+                          <div>
+                            <p className="text-sm text-muted-foreground">
+                              Duration: {duration} min
+                            </p>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           ) : (
             <Card>

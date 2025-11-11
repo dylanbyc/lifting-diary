@@ -18,8 +18,8 @@ export const userExercises = pgTable("user_exercises", {
   userId: text("user_id").notNull(), // Clerk user ID
   name: text("name").notNull(),
   description: text("description"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: 'date' }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'date' }).defaultNow().notNull(),
 });
 
 /**
@@ -30,10 +30,10 @@ export const workouts = pgTable("workouts", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: text("user_id").notNull(), // Clerk user ID
   name: text("name").notNull(),
-  startedAt: timestamp("started_at").notNull(),
-  completedAt: timestamp("completed_at"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true, mode: 'date' }).notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true, mode: 'date' }),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: 'date' }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'date' }).defaultNow().notNull(),
 });
 
 /**
@@ -49,7 +49,7 @@ export const workoutExercises = pgTable("workout_exercises", {
     .notNull()
     .references(() => userExercises.id),
   order: integer("order").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: 'date' }).defaultNow().notNull(),
 });
 
 /**
@@ -67,7 +67,7 @@ export const sets = pgTable("sets", {
   rpe: integer("rpe"), // Rate of Perceived Exertion (1-10)
   notes: text("notes"),
   completed: boolean("completed").default(false).notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: 'date' }).defaultNow().notNull(),
 });
 
 // Relations for better query experience

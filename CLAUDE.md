@@ -14,6 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Available Documentation
 
 - **`/docs/ui.md`** - UI component standards (shadcn/ui only), date formatting (date-fns), styling guidelines
+- **`/docs/data-fetching.md`** - Data fetching standards (Server Components only), database query guidelines (Drizzle ORM), security requirements
 
 **If you generate code that violates documented standards, it WILL be rejected.**
 
