@@ -2,6 +2,22 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## ⚠️ CRITICAL: Documentation-First Development
+
+**BEFORE GENERATING ANY CODE, YOU MUST ALWAYS:**
+
+1. **Check the `/docs` directory** for relevant coding standards and guidelines
+2. **Read and understand** the applicable documentation file(s)
+3. **Strictly adhere** to all standards defined in the documentation
+4. **Never deviate** from documented standards without explicit permission
+
+### Available Documentation
+
+- **`/docs/ui.md`** - UI component standards (shadcn/ui only), date formatting (date-fns), styling guidelines
+- **`/docs/data-fetching.md`** - Data fetching standards (Server Components only), database query guidelines (Drizzle ORM), security requirements
+
+**If you generate code that violates documented standards, it WILL be rejected.**
+
 ## Project Overview
 
 Lifting Diary is a Next.js 16 application built with React 19, TypeScript, and Tailwind CSS 4. This is a fresh project bootstrapped with `create-next-app`.
